@@ -194,15 +194,6 @@
         <span class="muted" id="billHM"></span>
         <span class="muted" id="billCount"></span>
       </div>
-      <div class="divider"></div>
-      <div class="stat-line">
-        <span class="muted">Effektiv gearbeitet</span>
-        <span style="font-weight:600; font-variant-numeric:tabular-nums" id="billEff">0 min</span>
-      </div>
-      <div class="stat-line" style="margin-top:4px">
-        <span class="muted">Aufrundung</span>
-        <span style="font-weight:600; font-variant-numeric:tabular-nums" id="billDiff">0 min</span>
-      </div>
     </div>
 
     <div class="card">
@@ -525,14 +516,11 @@ function monthEntries(){
 
 function renderStats(){
   const list = monthEntries();
-  const eff = list.reduce((a,e)=>a+e.duration,0);
   const bill = list.reduce((a,e)=>a+billed(e),0);
 
   $("billHours").textContent = fmtHours(bill);
   $("billHM").textContent = fmtDur(bill);
   $("billCount").textContent = list.length + (list.length===1 ? " Eintrag" : " Einträge");
-  $("billEff").textContent = fmtDur(eff);
-  $("billDiff").textContent = "+" + fmtDur(bill-eff);
 
   const byCat = {};
   list.forEach(e => byCat[e.categoryId]=(byCat[e.categoryId]||0)+billed(e));
@@ -609,14 +597,11 @@ $("printBtn").onclick = () => {
   const m = $("billMonth").value;
   const list = monthEntries();
   if(!m || !list.length){ alert("Für diesen Monat gibt es keine Einträge."); return; }
-  const eff  = list.reduce((a,e)=>a+e.duration,0);
   const bill = list.reduce((a,e)=>a+billed(e),0);
 
   const rows = list.map(e => `<tr>
     <td>${fmtDateShort(e.date)}</td>
-    <td>${esc(e.startTime)}–${esc(e.endTime)}</td>
     <td>${esc(getCat(e.categoryId).name)}${e.note?`<br><span style="color:#555">${esc(e.note)}</span>`:""}</td>
-    <td class="r">${e.duration} min</td>
     <td class="r">${billed(e)} min</td>
     <td class="r">${(billed(e)/60).toFixed(2)}</td>
   </tr>`).join("");
@@ -632,12 +617,12 @@ $("printBtn").onclick = () => {
     <div class="sub">${esc(monthLabel(m))} · erstellt am ${fmtDateShort(today())}</div>
     <table>
       <thead><tr>
-        <th>Datum</th><th>Zeit</th><th>Tätigkeit</th>
-        <th class="r">Effektiv</th><th class="r">Verrechnet</th><th class="r">Stunden</th>
+        <th>Datum</th><th>Tätigkeit</th>
+        <th class="r">Verrechnet</th><th class="r">Stunden</th>
       </tr></thead>
       <tbody>${rows}
-        <tr class="tot"><td colspan="3">Total (${list.length} ${list.length===1?"Eintrag":"Einträge"})</td>
-          <td class="r">${eff} min</td><td class="r">${bill} min</td><td class="r">${(bill/60).toFixed(2)}</td></tr>
+        <tr class="tot"><td colspan="2">Total (${list.length} ${list.length===1?"Eintrag":"Einträge"})</td>
+          <td class="r">${bill} min</td><td class="r">${(bill/60).toFixed(2)}</td></tr>
       </tbody>
     </table>
     <h2>Nach Kategorie</h2>
